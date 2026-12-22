@@ -1,0 +1,1779 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>公文期限簿</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<style>
+/* ==========================================================================
+   活潑清新風格設計系統（支援淺色／深色自動切換）
+   ========================================================================== */
+:root {
+  --bg-top: #eef6ff;
+  --bg-bot: #fff7ed;
+  --paper: #ffffff;
+  --paper-soft: #f8fafc;
+  --ink: #1e293b;
+  --mute: #64748b;
+  --line: #e2e8f0;
+  --accent: #ff6b4a;
+  --accent-hover: #f25533;
+  --accent-soft: #fff1ed;
+  --on-accent: #ffffff;
+  --blue: #2563eb;
+  --blue-soft: #eff6ff;
+  --red: #dc2626;
+  --red-bg: #fef2f2;
+  --amber: #b45309;
+  --amber-bg: #fffbeb;
+  --green: #059669;
+  --green-bg: #ecfdf5;
+  --shadow: 0 8px 24px rgba(30, 41, 59, 0.07);
+  --shadow-sm: 0 3px 10px rgba(30, 41, 59, 0.05);
+  --radius: 16px;
+  --radius-sm: 10px;
+  --display: "Zen Maru Gothic", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg-top: #0f172a;
+    --bg-bot: #1e1b2e;
+    --paper: #1e293b;
+    --paper-soft: #263449;
+    --ink: #f1f5f9;
+    --mute: #94a3b8;
+    --line: #334155;
+    --accent: #ff8266;
+    --accent-hover: #ff6b4a;
+    --accent-soft: #3a2322;
+    --on-accent: #1e110d;
+    --blue: #60a5fa;
+    --blue-soft: #1e3a5f;
+    --red: #f87171;
+    --red-bg: #3b1d22;
+    --amber: #fbbf24;
+    --amber-bg: #3a2c14;
+    --green: #34d399;
+    --green-bg: #133529;
+    --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.25);
+    color-scheme: dark;
+  }
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: linear-gradient(155deg, var(--bg-top) 0%, var(--bg-bot) 100%) fixed;
+  color: var(--ink);
+  font: 15px/1.7 var(--sans);
+  padding: 20px max(16px, env(safe-area-inset-left, 0px)) 56px max(16px, env(safe-area-inset-right, 0px));
+}
+
+.wrap {
+  max-width: 720px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+h1, h2, h3 {
+  font-family: var(--display);
+  margin: 0;
+  line-height: 1.35;
+}
+
+h1 {
+  font-size: 26px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+h2 {
+  font-size: 18px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.mute {
+  color: var(--mute);
+  font-size: 13px;
+}
+
+/* 按鈕與表單控制項 */
+button, input, select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: 1.5px solid var(--line);
+  background: var(--paper);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-weight: 500;
+  transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+button:hover:not(:disabled) {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
+}
+
+button:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+}
+
+button.primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+button.soft {
+  background: var(--accent-soft);
+  border-color: transparent;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+button.del {
+  color: var(--red);
+  border-color: var(--line);
+}
+
+button.del:hover:not(:disabled) {
+  background: var(--red-bg);
+  border-color: var(--red);
+}
+
+input, select {
+  background: var(--paper-soft);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 6px 10px;
+  min-width: 0;
+  max-width: 100%;
+  transition: border-color 0.15s ease;
+}
+
+input:focus, select:focus {
+  border-color: var(--accent);
+  outline: none;
+}
+
+:focus-visible, #drop:focus-within {
+  outline: 2.5px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* 頂部卡片 */
+.hero {
+  background: var(--paper);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hero-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+
+/* 分頁導覽（膠囊分段切換） */
+nav.tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  background: var(--paper);
+  padding: 6px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line);
+  box-shadow: var(--shadow-sm);
+}
+
+nav.tabs button {
+  border: none;
+  background: transparent;
+  color: var(--mute);
+  font-family: var(--display);
+  font-size: 16px;
+  font-weight: 700;
+  padding: 10px 16px;
+  border-radius: 999px;
+  box-shadow: none;
+}
+
+nav.tabs button:hover {
+  color: var(--ink);
+  transform: none;
+  box-shadow: none;
+}
+
+nav.tabs button[aria-current="page"] {
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: 0 4px 12px rgba(255, 107, 74, 0.3);
+}
+
+section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* 通知與狀態條 */
+.note {
+  background: var(--amber-bg);
+  color: var(--amber);
+  border: 1.5px solid currentColor;
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.note.err {
+  background: var(--red-bg);
+  color: var(--red);
+}
+
+/* 卡片與區塊 */
+.panel {
+  background: var(--paper);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+/* 拖放上傳區 */
+#drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+  background: var(--paper);
+  border: 2.5px dashed var(--accent);
+  border-radius: var(--radius);
+  padding: 32px 18px;
+  cursor: pointer;
+  position: relative;
+  box-shadow: var(--shadow-sm);
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+#drop:hover, #drop.dragging {
+  background: var(--accent-soft);
+  transform: translateY(-2px);
+}
+
+#drop b {
+  font: 900 20px var(--display);
+  color: var(--accent);
+}
+
+#file {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+/* 篩選鈕 */
+#filters button[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+}
+
+/* 前頁公文總覽清單（彩色左飾條卡片） */
+.index {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.index > li {
+  background: var(--paper);
+  border: 1.5px solid var(--line);
+  border-left: 6px solid var(--accent);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+
+.index > li.is-done {
+  border-left-color: var(--green);
+  opacity: 0.85;
+}
+
+.index > li.is-over {
+  border-left-color: var(--red);
+}
+
+.index .doc-link {
+  border: none;
+  background: transparent;
+  padding: 0;
+  border-radius: 4px;
+  color: var(--accent);
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 16px;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  box-shadow: none;
+}
+
+.index .doc-link:hover {
+  color: var(--accent-hover);
+  transform: none;
+  box-shadow: none;
+}
+
+.index label.fin-chk {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  font-size: 13px;
+  color: var(--mute);
+  cursor: pointer;
+  padding: 4px 10px;
+  background: var(--paper-soft);
+  border-radius: 999px;
+}
+
+.index button.del {
+  font-size: 13px;
+  padding: 4px 10px;
+}
+
+/* 明細卡片內的應辦事項與貼紙印章 */
+.item {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 14px;
+  border-top: 1.5px dashed var(--line);
+  padding-top: 12px;
+  overflow-wrap: anywhere;
+}
+
+.stamp {
+  align-self: start;
+  border: 2px solid currentColor;
+  border-radius: 10px;
+  text-align: center;
+  font: 900 13px/1.35 var(--display);
+  padding: 7px 6px;
+  transform: rotate(-2deg);
+  box-shadow: var(--shadow-sm);
+}
+
+.over { color: var(--red); background: var(--red-bg); }
+.soon { color: var(--amber); background: var(--amber-bg); }
+.ok, .done { color: var(--green); background: var(--green-bg); }
+.none { color: var(--mute); background: var(--paper-soft); }
+
+/* PDF 檢視與附件搜尋 */
+.viewer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.viewer canvas, .hit canvas {
+  width: 100%;
+  height: auto;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: #ffffff;
+}
+
+#attTo { flex: 1; min-width: 160px; }
+.att { overflow-wrap: anywhere; }
+
+.hit {
+  border-top: 1.5px dashed var(--line);
+  padding-top: 10px;
+  overflow-wrap: anywhere;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-start;
+}
+
+details {
+  background: var(--paper-soft);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+}
+
+details summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+details[open] summary {
+  margin-bottom: 10px;
+}
+
+/* 密碼鎖定卡片與修改密碼彈窗 */
+.lock-card {
+  max-width: 440px;
+  width: 100%;
+  margin: 12px auto;
+  padding: 26px 24px;
+  gap: 14px;
+}
+
+.lock-card h2 {
+  font-size: 21px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lock-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.lock-form label.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.lock-form input[type="password"] {
+  width: 100%;
+  padding: 10px 12px;
+}
+
+.lock-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--mute);
+  cursor: pointer;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.52);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 100;
+}
+
+.modal-box {
+  width: 100%;
+  max-width: 400px;
+}
+
+@media (max-width: 520px) {
+  .item { grid-template-columns: 1fr; }
+  .stamp { justify-self: start; padding: 4px 12px; }
+  .index label.fin-chk { margin-left: 0; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <!-- 頂部卡片：標題、日期與本機備份／鎖定工具 -->
+  <header class="hero">
+    <div class="hero-top">
+      <div>
+        <h1>🗂️ 公文期限簿</h1>
+        <div class="badges">
+          <span class="pill" id="today">載入日期中…</span>
+        </div>
+      </div>
+      <div class="row" id="headerTools" hidden>
+        <button type="button" id="btnExport">📤 匯出備份</button>
+        <button type="button" id="btnImport">📥 匯入備份</button>
+        <button type="button" id="btnChangePass">🔑 改密碼</button>
+        <button type="button" id="btnLock" class="soft">🔒 鎖定</button>
+        <input type="file" id="importFile" accept="application/json,.json" hidden>
+      </div>
+    </div>
+  </header>
+
+  <!-- 系統通知列 -->
+  <div class="note" id="dbnote" role="status" hidden></div>
+
+  <!-- 密碼登入／首次設定畫面 -->
+  <section id="lockScreen" class="panel lock-card" hidden>
+    <h2 id="lockTitle">🔒 請輸入密碼登入</h2>
+    <div class="mute" id="lockDesc">輸入密碼以解鎖公文期限簿。</div>
+    <div class="note err" id="lockErr" role="alert" hidden></div>
+    <form class="lock-form" id="lockForm">
+      <label class="field">
+        <span id="passLabel">登入密碼</span>
+        <input type="password" id="passInput" autocomplete="current-password" placeholder="請輸入密碼" required>
+      </label>
+      <label class="field" id="passConfirmWrap" hidden>
+        <span>確認密碼</span>
+        <input type="password" id="passConfirm" autocomplete="new-password" placeholder="請再輸入一次密碼">
+      </label>
+      <label class="lock-check" id="keepLoginWrap">
+        <input type="checkbox" id="keepLogin">
+        <span>在此瀏覽器保持登入狀態</span>
+      </label>
+      <button type="submit" class="primary" id="lockSubmit" style="padding:10px">解鎖進入</button>
+    </form>
+  </section>
+
+  <!-- 分頁導覽 -->
+  <nav class="tabs" id="mainNav" hidden>
+    <button type="button" id="tab-home" aria-current="page">📋 公文總覽</button>
+    <button type="button" id="tab-work">📤 上傳與明細</button>
+  </nav>
+
+  <!-- 分頁一：公文總覽 -->
+  <section id="home" hidden>
+    <div class="row" id="filters"></div>
+    <div class="mute" id="summary"></div>
+    <ul class="index" id="index"></ul>
+  </section>
+
+  <!-- 分頁二：上傳與明細 -->
+  <section id="work" hidden>
+    <label id="drop">
+      <b>📄 選擇或拖入公文 PDF</b>
+      <span class="mute">自動關鍵字判讀應送回文件與期限，並於本機保存原 PDF</span>
+      <input type="file" id="file" accept="application/pdf,.pdf">
+    </label>
+
+    <label class="row mute">
+      來文日期（收文日）
+      <input type="date" id="received">
+    </label>
+
+    <!-- 附件上傳與校名搜尋 -->
+    <div class="panel" id="attBox" hidden>
+      <strong>📎 附件 PDF（選填，可多選）</strong>
+      <label class="row mute">附到哪一份公文 <select id="attTo"></select></label>
+      <input type="file" id="attFiles" accept="application/pdf,.pdf" multiple aria-label="選擇附件 PDF">
+      <div class="mute">請先上傳公文，再加附件。附件只保存供查閱與校名搜尋，不做期限判讀。</div>
+      <form class="row" id="schoolForm">
+        <input id="school" placeholder="輸入校名，例如：新興" aria-label="搜尋附件內的校名" style="flex:1">
+        <button type="submit" class="primary">🔍 搜尋附件</button>
+      </form>
+      <div class="mute" id="found" role="status"></div>
+      <div id="results" style="display:flex;flex-direction:column;gap:10px"></div>
+    </div>
+
+    <div class="note" id="status" role="status" hidden></div>
+    <div id="list" style="display:flex;flex-direction:column;gap:14px"></div>
+
+    <div class="mute">
+      期限依來文日推算，遇假日順延（指定日期者不順延）；公文未寫期限者暫以 15 日估算。內建 115、116 年放假日。判讀結果請對照原公文。
+    </div>
+  </section>
+</div>
+
+<!-- 修改密碼彈窗 -->
+<div class="modal-backdrop" id="passModal" hidden>
+  <div class="panel modal-box">
+    <h2 style="font-size:19px">🔑 修改登入密碼</h2>
+    <div class="note err" id="passModalErr" role="alert" hidden></div>
+    <form class="lock-form" id="passModalForm">
+      <label class="field">
+        <span>目前密碼</span>
+        <input type="password" id="oldPass" autocomplete="current-password" required>
+      </label>
+      <label class="field">
+        <span>新密碼（至少 4 碼）</span>
+        <input type="password" id="newPass" autocomplete="new-password" minlength="4" required>
+      </label>
+      <label class="field">
+        <span>確認新密碼</span>
+        <input type="password" id="newPass2" autocomplete="new-password" minlength="4" required>
+      </label>
+      <div class="row" style="justify-content:flex-end;margin-top:4px">
+        <button type="button" id="btnClosePassModal">取消</button>
+        <button type="submit" class="primary">儲存新密碼</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- PDF.js 與 Worker（直接載入避免跨網域 Worker 錯誤） -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+
+<script>
+/* ==========================================================================
+   1. 基礎 DOM 工具與日期／國定假日期限推算
+   ========================================================================== */
+const $ = id => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => {
+  const e = Object.assign(document.createElement(tag), props);
+  e.append(...kids.filter(k => k != null && k !== ""));
+  return e;
+};
+const str = v => typeof v === "string" ? v.trim() : "";
+
+// 內建 115（2026）、116（2027）年台灣國定放假日
+const HOL = new Set((
+  "2026-01-01 2026-02-16 2026-02-17 2026-02-18 2026-02-19 2026-02-20 2026-02-27 2026-04-03 2026-04-06 2026-05-01 2026-06-19 2026-09-25 2026-09-28 2026-10-09 2026-10-26 2026-12-25 " +
+  "2027-01-01 2027-02-04 2027-02-05 2027-02-08 2027-02-09 2027-02-10 2027-03-01 2027-04-05 2027-04-06 2027-04-30 2027-06-09 2027-09-15 2027-09-28 2027-10-11 2027-10-25 2027-12-24 2027-12-31"
+).split(" "));
+
+const D = s => new Date(s + "T00:00:00Z");
+const S = d => d.toISOString().slice(0, 10);
+const isDate = v => /^\d{4}-\d{2}-\d{2}$/.test(v) && !isNaN(D(v)) && S(D(v)) === v;
+const add = (s, n) => { const d = D(s); d.setUTCDate(d.getUTCDate() + n); return S(d); };
+const dow = s => D(s).getUTCDay();
+const off = s => dow(s) === 0 || dow(s) === 6 || HOL.has(s);
+const todayStr = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Taipei" }).format(new Date());
+const roc = s => s && isDate(s) ? `${+s.slice(0, 4) - 1911}/${s.slice(5, 7)}/${s.slice(8)}（${"日一二三四五六"[dow(s)]}）` : "";
+
+// 民法第121條：自次日起算，末日為最後之月與起算日相當日的前一日；無相當日則為該月末日
+function addMonths(s, n) {
+  const [y, m, d] = add(s, 1).split("-").map(Number);
+  const last = new Date(Date.UTC(y, m + n, 0)).getUTCDate();
+  return d > last
+    ? S(new Date(Date.UTC(y, m - 1 + n, last)))
+    : S(new Date(Date.UTC(y, m - 1 + n, d - 1)));
+}
+
+function due(it, rec, defDays) {
+  if (it.base === "fixed") {
+    return isDate(it.date)
+      ? { date: it.date, note: off(it.date) ? "該日放假，請提早送達" : "" }
+      : null;
+  }
+  const start = it.base === "issue" ? rec.issued : it.base === "event" ? it.eventDate : rec.received;
+  const n = it.base === "default" ? defDays : +it.n;
+  const unit = it.base === "default" ? "day" : it.unit;
+  if (!isDate(start) || !(n > 0) || n > 3650) return null;
+
+  let end = start;
+  if (unit === "workday") {
+    for (let i = 0; i < n;) {
+      end = add(end, 1);
+      if (!off(end)) i++;
+    }
+  } else {
+    end = unit === "month" ? addMonths(start, n) : add(start, unit === "week" ? n * 7 : n);
+  }
+  const raw = end;
+  while (off(end)) end = add(end, 1);
+
+  const notes = [];
+  if (it.base === "default") notes.push(`公文未寫期限，暫以來文後 ${n} 日估算`);
+  if (end !== raw) notes.push(`原末日 ${roc(raw)} 放假，順延${dow(raw) === 6 && dow(end) === 1 ? "（週一上午前）" : ""}`);
+  if (+end.slice(0, 4) > 2027) notes.push("此年度僅排除週末");
+  return { date: end, note: notes.join("；") };
+}
+
+/* ==========================================================================
+   2. 公文關鍵字與期限判讀
+   ========================================================================== */
+const KINDS = [
+  ["收據／領據", /收據|領據|掣據/],
+  ["收支結算表", /收支(結算|清單|決算)(表|清單)?|經費結算表|結算明細表/],
+  ["賸餘款繳回", /(賸|剩)餘(款|經費)|結餘款|餘款/],
+  ["支出原始憑證", /原始(支出)?憑證|支出憑證/],
+  ["支出明細表／分攤表", /支出明細表|經費分攤表|支出分攤表/],
+  ["成果報告", /成果(報告|資料|冊|照片)/],
+  ["利息等收入繳回", /(利息|其他收入|衍生收入).{0,12}繳回/],
+  ["納入預算證明", /納入預算證明/],
+  ["契約書／同意書", /(契約書|協議書|同意書|切結書)/],
+  ["回覆表／回執", /回覆表|回條|回執|調查表|報名表/],
+  ["名冊／清冊", /印領清冊|名冊|清冊/]
+];
+
+function normalize(t) {
+  const v = { 零: 0, 一: 1, 二: 2, 兩: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9 };
+  return t
+    .replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 65248))
+    .replace(/\s+/g, "")
+    .replace(/[一二兩三四五六七八九十]+(?=(個)?(日|天|週|周|星期|月|工作))/g, w => {
+      const i = w.indexOf("十");
+      if (i < 0) return [...w].map(c => v[c]).join("");
+      return String((i ? v[w[i - 1]] : 1) * 10 + (v[w[i + 1]] || 0));
+    });
+}
+
+function findDeadline(s, refYear) {
+  let m = s.match(/(?:(\d{2,4})年)?(\d{1,2})月(\d{1,2})日(?:[（(][^）)]{1,4}[）)])?(?:下班)?(?:以)?前/);
+  if (m) {
+    let y = m[1] ? +m[1] : refYear;
+    if (y < 1911) y += 1911;
+    const date = `${y}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}`;
+    if (isDate(date)) return { base: "fixed", date };
+  }
+  m = s.match(/(文到|收文|函到|到後|發文|結束|完竣|完畢|完成|辦理後|核定後)[^，。；]{0,8}?(\d{1,3})(個)?(工作天|工作日|日|天|週|周|星期|月)(?:以)?內/);
+  if (m) {
+    const unit = /工作/.test(m[4]) ? "workday" : /週|周|星期/.test(m[4]) ? "week" : m[4] === "月" ? "month" : "day";
+    const base = /結束|完竣|完畢|完成|辦理後/.test(m[1]) ? "event" : m[1] === "發文" ? "issue" : "receive";
+    return { base, n: +m[2], unit };
+  }
+  return null;
+}
+
+function parseIssuedDate(text) {
+  const norm = text.replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 65248));
+  const m = norm.match(/發文日期\s*[:：]?\s*(?:中華民國)?\s*(\d{2,4})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日/);
+  if (!m) return "";
+  let y = +m[1];
+  if (y < 1911) y += 1911;
+  const d = `${y}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}`;
+  return isDate(d) ? d : "";
+}
+
+function detect(text, received) {
+  const sentences = normalize(text).split(/[。；;]/).filter(Boolean);
+  const refYear = +(received || todayStr()).slice(0, 4);
+  const dls = sentences.map(s => findDeadline(s, refYear));
+  const common = dls.find(Boolean);
+  const found = new Map();
+  sentences.forEach((s, i) => {
+    for (const [name, re] of KINDS) {
+      if (!re.test(s)) continue;
+      const clause = s.split(/[，,]/).find(c => re.test(c)) || s;
+      if (/(免|無須|無需|毋須|不需|不必)(再)?(檢附|檢送|繳回|送|附|掣)/.test(clause)) continue;
+      if (name === "賸餘款繳回" && !/繳回|繳還|返還/.test(s)) continue;
+      const d = dls[i] || common || { base: "default" };
+      if (!found.has(name) || dls[i]) found.set(name, { name, ...d, quote: s.slice(0, 90) });
+    }
+  });
+  return [...found.values()];
+}
+
+/* ==========================================================================
+   3. 本機儲存層（localStorage + IndexedDB，含記憶體容錯備援）
+   ========================================================================== */
+const DOCS_KEY = "gongwen_local_docs_v1";
+const IDB_NAME = "gongwen_local_pdfs_v1";
+const IDB_STORE = "pdfs";
+
+let memDocs = [];
+const memPdfs = new Map();
+
+function openPdfDb() {
+  return new Promise((res, rej) => {
+    if (!window.indexedDB) return rej(new Error("no_idb"));
+    try {
+      const req = indexedDB.open(IDB_NAME, 1);
+      req.onupgradeneeded = () => {
+        if (!req.result.objectStoreNames.contains(IDB_STORE)) {
+          req.result.createObjectStore(IDB_STORE);
+        }
+      };
+      req.onsuccess = () => res(req.result);
+      req.onerror = () => rej(req.error);
+    } catch (e) {
+      rej(e);
+    }
+  });
+}
+
+const store = {
+  async loadAll() {
+    try {
+      const raw = localStorage.getItem(DOCS_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          memDocs = parsed;
+          return parsed;
+        }
+      }
+    } catch {}
+    return [...memDocs];
+  },
+
+  async saveAll(list) {
+    memDocs = list;
+    try {
+      localStorage.setItem(DOCS_KEY, JSON.stringify(list));
+    } catch (e) {
+      throw new Error("local_save_failed");
+    }
+  },
+
+  async savePdf(file) {
+    if (file.size > 20 * 1024 * 1024) throw { code: "too_large" };
+    const id = "pdf_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7);
+    const buf = await file.arrayBuffer();
+    memPdfs.set(id, buf);
+    try {
+      const db = await openPdfDb();
+      await new Promise((res, rej) => {
+        const tx = db.transaction(IDB_STORE, "readwrite");
+        tx.objectStore(IDB_STORE).put(buf, id);
+        tx.oncomplete = () => res();
+        tx.onerror = () => rej(tx.error);
+      });
+    } catch {
+      // IndexedDB 無法使用時仍保留在記憶體中供當次檢視
+    }
+    return id;
+  },
+
+  async getPdf(id) {
+    if (memPdfs.has(id)) return memPdfs.get(id).slice(0);
+    const db = await openPdfDb();
+    const buf = await new Promise((res, rej) => {
+      const tx = db.transaction(IDB_STORE, "readonly");
+      const req = tx.objectStore(IDB_STORE).get(id);
+      req.onsuccess = () => res(req.result);
+      req.onerror = () => rej(req.error);
+    });
+    if (!buf) throw new Error("not_found");
+    memPdfs.set(id, buf);
+    return buf.slice(0);
+  },
+
+  async deletePdf(id) {
+    memPdfs.delete(id);
+    try {
+      const db = await openPdfDb();
+      await new Promise((res, rej) => {
+        const tx = db.transaction(IDB_STORE, "readwrite");
+        tx.objectStore(IDB_STORE).delete(id);
+        tx.oncomplete = () => res();
+        tx.onerror = () => rej(tx.error);
+      });
+    } catch {}
+  }
+};
+
+/* ==========================================================================
+   4. 通知列、密碼登入系統與備份匯出／匯入
+   ========================================================================== */
+// 若想直接固定一組密碼（跨裝置或嵌入網頁免重複設定），可填在引號內，例如 "1234"；留空則由使用者首次開啟時自行設定
+const FIXED_PASSWORD = "";
+const PASS_HASH_KEY = "gongwen_pass_hash_v1";
+const UNLOCK_SESSION_KEY = "gongwen_unlocked_v1";
+const UNLOCK_LOCAL_KEY = "gongwen_unlocked_keep_v1";
+
+let isUnlocked = false;
+let isSetupMode = false;
+let memPassHash = "";
+
+function warn(msg, isErr = false) {
+  const elNote = $("dbnote");
+  elNote.hidden = !msg;
+  elNote.textContent = msg;
+  elNote.className = isErr ? "note err" : "note";
+}
+
+async function hashPass(text) {
+  const salted = "gw_salt_2026::" + text;
+  if (window.crypto?.subtle) {
+    try {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(salted));
+      return Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, "0")).join("");
+    } catch {}
+  }
+  // 非 HTTPS / 本機檔案環境備援雜湊
+  let h = 2166136261;
+  for (let i = 0; i < salted.length; i++) {
+    h ^= salted.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return "fb_" + (h >>> 0).toString(16);
+}
+
+function getStoredPassHash() {
+  try {
+    return localStorage.getItem(PASS_HASH_KEY) || memPassHash;
+  } catch {
+    return memPassHash;
+  }
+}
+
+function setStoredPassHash(hash) {
+  memPassHash = hash;
+  try { localStorage.setItem(PASS_HASH_KEY, hash); } catch {}
+}
+
+function showLockErr(msg) {
+  $("lockErr").hidden = !msg;
+  $("lockErr").textContent = msg;
+}
+
+function updateLockUI() {
+  const hasPass = Boolean(FIXED_PASSWORD || getStoredPassHash());
+  isSetupMode = !hasPass;
+
+  $("lockScreen").hidden = isUnlocked;
+  $("headerTools").hidden = !isUnlocked;
+  $("mainNav").hidden = !isUnlocked;
+  $("btnChangePass").hidden = Boolean(FIXED_PASSWORD);
+
+  if (!isUnlocked) {
+    $("home").hidden = true;
+    $("home").style.display = "none";
+    $("work").hidden = true;
+    $("work").style.display = "none";
+    $("passModal").hidden = true;
+    showLockErr("");
+    $("passInput").value = "";
+    $("passConfirm").value = "";
+
+    if (isSetupMode) {
+      $("lockTitle").textContent = "🔐 首次使用：設定登入密碼";
+      $("lockDesc").textContent = "請設定一組密碼（至少 4 碼），之後開啟本頁需輸入密碼才能查看公文。";
+      $("passLabel").textContent = "設定密碼（至少 4 碼）";
+      $("passConfirmWrap").hidden = false;
+      $("passConfirm").required = true;
+      $("lockSubmit").textContent = "完成設定並進入";
+    } else {
+      $("lockTitle").textContent = "🔒 請輸入密碼登入";
+      $("lockDesc").textContent = "輸入密碼以解鎖公文期限簿。";
+      $("passLabel").textContent = "登入密碼";
+      $("passConfirmWrap").hidden = true;
+      $("passConfirm").required = false;
+      $("lockSubmit").textContent = "解鎖進入";
+    }
+    setTimeout(() => $("passInput").focus(), 30);
+  } else {
+    route();
+    render();
+  }
+}
+
+function markUnlocked(keep) {
+  isUnlocked = true;
+  try {
+    sessionStorage.setItem(UNLOCK_SESSION_KEY, "1");
+    if (keep) localStorage.setItem(UNLOCK_LOCAL_KEY, "1");
+    else localStorage.removeItem(UNLOCK_LOCAL_KEY);
+  } catch {}
+  updateLockUI();
+}
+
+function lockApp() {
+  isUnlocked = false;
+  try {
+    sessionStorage.removeItem(UNLOCK_SESSION_KEY);
+    localStorage.removeItem(UNLOCK_LOCAL_KEY);
+  } catch {}
+  warn("");
+  updateLockUI();
+}
+
+$("lockForm").onsubmit = async e => {
+  e.preventDefault();
+  showLockErr("");
+  const pw = $("passInput").value;
+  const keep = $("keepLogin").checked;
+
+  if (isSetupMode) {
+    if (pw.length < 4) return showLockErr("密碼長度請至少輸入 4 個字元。");
+    if (pw !== $("passConfirm").value) return showLockErr("兩次輸入的密碼不一致，請重新確認。");
+    const h = await hashPass(pw);
+    setStoredPassHash(h);
+    warn("密碼設定完成！日後可從右上角「改密碼」更新。");
+    markUnlocked(keep);
+    return;
+  }
+
+  let ok = false;
+  if (FIXED_PASSWORD) {
+    ok = pw === FIXED_PASSWORD;
+  } else {
+    ok = (await hashPass(pw)) === getStoredPassHash();
+  }
+  if (!ok) {
+    showLockErr("密碼錯誤，請再試一次。");
+    $("passInput").select();
+    return;
+  }
+  markUnlocked(keep);
+};
+
+$("btnLock").onclick = lockApp;
+
+$("btnChangePass").onclick = () => {
+  $("passModalErr").hidden = true;
+  $("oldPass").value = "";
+  $("newPass").value = "";
+  $("newPass2").value = "";
+  $("passModal").hidden = false;
+  setTimeout(() => $("oldPass").focus(), 30);
+};
+
+$("btnClosePassModal").onclick = () => { $("passModal").hidden = true; };
+$("passModal").onclick = e => { if (e.target === $("passModal")) $("passModal").hidden = true; };
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && !$("passModal").hidden) $("passModal").hidden = true;
+});
+
+$("passModalForm").onsubmit = async e => {
+  e.preventDefault();
+  const showModalErr = m => { $("passModalErr").hidden = !m; $("passModalErr").textContent = m; };
+  showModalErr("");
+  const oldPw = $("oldPass").value;
+  const newPw = $("newPass").value;
+  const newPw2 = $("newPass2").value;
+
+  if ((await hashPass(oldPw)) !== getStoredPassHash()) return showModalErr("目前密碼輸入錯誤。");
+  if (newPw.length < 4) return showModalErr("新密碼請至少輸入 4 個字元。");
+  if (newPw !== newPw2) return showModalErr("兩次輸入的新密碼不一致。");
+
+  setStoredPassHash(await hashPass(newPw));
+  $("passModal").hidden = true;
+  warn("登入密碼已更新。");
+};
+
+/* ---- 備份匯出與匯入 ---- */
+$("btnExport").onclick = () => {
+  if (!isUnlocked) return;
+  const blob = new Blob([JSON.stringify(docs, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `公文期限簿備份_${todayStr()}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  warn("已匯出公文紀錄備份檔（JSON，不含 PDF 原檔）。");
+};
+
+let importing = false;
+$("btnImport").onclick = () => {
+  if (!isUnlocked || importing) return;
+  $("importFile").click();
+};
+
+$("importFile").onchange = async e => {
+  const file = e.target?.files?.[0];
+  if (!file || importing) return;
+  importing = true;
+  $("btnImport").disabled = true;
+  try {
+    const parsed = JSON.parse(await file.text());
+    if (!Array.isArray(parsed)) throw new Error("format");
+    const map = new Map(docs.map(d => [d.id, d]));
+    let count = 0;
+    for (const item of parsed) {
+      if (!item || typeof item !== "object") continue;
+      const id = str(item.id) || ("d" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6));
+      map.set(id, {
+        id,
+        received: isDate(str(item.received)) ? str(item.received) : todayStr(),
+        issued: isDate(str(item.issued)) ? str(item.issued) : "",
+        agency: str(item.agency),
+        number: str(item.number),
+        subject: str(item.subject) || "（未命名公文）",
+        points: Array.isArray(item.points) ? item.points.map(str).filter(Boolean) : [],
+        items: Array.isArray(item.items) ? item.items : [],
+        closed: Boolean(item.closed),
+        pdf: str(item.pdf),
+        attachments: Array.isArray(item.attachments) ? item.attachments : []
+      });
+      count++;
+    }
+    docs = [...map.values()];
+    await store.saveAll(docs);
+    render();
+    warn(`已匯入並合併 ${count} 筆公文紀錄。`);
+  } catch {
+    warn("匯入失敗：請確認選擇的是有效的 JSON 備份檔。", true);
+  } finally {
+    importing = false;
+    $("btnImport").disabled = false;
+    $("importFile").value = "";
+  }
+};
+
+/* ==========================================================================
+   5. 應用程式狀態、介面繪製與公文／附件操作
+   ========================================================================== */
+let docs = [];
+let defDays = 15;
+let loaded = false;
+let busy = false;
+let confirmDel = null;
+let latest = null;
+let homeFilter = "todo";
+let current = "#home";
+
+const say = t => { $("status").hidden = !t; $("status").textContent = t; };
+const fail = () => say("儲存失敗：本機儲存空間可能已滿或受瀏覽器限制。");
+
+const finished = r => (r.items && r.items.length) ? r.items.every(i => i.done) : !!r.closed;
+
+function state(it, rec) {
+  const d = due(it, rec, defDays);
+  if (it.done) return { cls: "done", label: "已送回", d };
+  if (!d) return { cls: "none", label: "期限未定", d };
+  const left = Math.round((D(d.date) - D(todayStr())) / 864e5);
+  if (left < 0) return { cls: "over", label: `逾期 ${-left} 日`, d };
+  return { cls: left <= 7 ? "soon" : "ok", label: left ? `剩 ${left} 日` : "今天到期", d };
+}
+
+async function persist(rec) {
+  docs = [...docs.filter(r => r.id !== rec.id), rec];
+  render();
+  await store.saveAll(docs);
+}
+const save = rec => persist(rec).catch(fail);
+
+/* ---- PDF 檢視 ---- */
+const viewers = new Map();
+const textCache = new Map();
+
+async function openPdfAsset(id) {
+  if (!window.pdfjsLib) throw new Error("no_pdfjs");
+  const buf = await store.getPdf(id);
+  return pdfjsLib.getDocument({ data: new Uint8Array(buf), isEvalSupported: false }).promise;
+}
+
+async function showPdf(id, box) {
+  box.textContent = "開啟 PDF 中…";
+  delete box.dataset.failed;
+  try {
+    const pdf = await openPdfAsset(id);
+    box.textContent = "";
+    for (let p = 1; p <= pdf.numPages; p++) {
+      const page = await pdf.getPage(p);
+      const viewport = page.getViewport({ scale: 2 });
+      const c = el("canvas", { width: viewport.width, height: viewport.height });
+      box.append(c);
+      await page.render({ canvasContext: c.getContext("2d"), viewport }).promise;
+    }
+  } catch {
+    box.textContent = "打不開這份 PDF（可能是從其他裝置匯入的紀錄，請重新附上原檔）。";
+    box.dataset.failed = "1";
+  }
+}
+
+async function attachMainPdf(r, file) {
+  if (!file) return;
+  if (!/pdf$/i.test(file.type) && !/\.pdf$/i.test(file.name)) return say("請選擇 PDF 檔。");
+  say("儲存 PDF 中…");
+  try {
+    const oldPdf = r.pdf;
+    const id = await store.savePdf(file);
+    await persist({ ...(docs.find(d => d.id === r.id) || r), pdf: id });
+    if (oldPdf && oldPdf !== id) store.deletePdf(oldPdf);
+    say("PDF 已附上。");
+  } catch (e) {
+    say(e?.code === "too_large" ? "PDF 超過 20 MB，無法儲存。" : "PDF 沒有存成功，請稍後再試。");
+  }
+}
+
+function pdfArea(r) {
+  if (r.pdf) {
+    const box = viewers.get(r.pdf);
+    const link = el("button", {
+      type: "button",
+      className: "soft",
+      textContent: box && !box.hidden ? "收合公文 PDF" : "👁️ 查看公文 PDF"
+    });
+    link.onclick = () => {
+      let v = viewers.get(r.pdf);
+      if (v && !v.dataset.failed) v.hidden = !v.hidden;
+      else if (v && !v.hidden) v.hidden = true;
+      else {
+        v = el("div", { className: "viewer" });
+        viewers.set(r.pdf, v);
+        showPdf(r.pdf, v);
+      }
+      render();
+    };
+    return [el("div", {}, link), box || null].filter(Boolean);
+  }
+  const input = el("input", { type: "file", id: r.id + "-pdf", accept: "application/pdf,.pdf" });
+  input.onchange = () => attachMainPdf(r, input.files?.[0]);
+  return [el("label", { className: "row mute" }, "尚未附 PDF", input)];
+}
+
+/* ---- 附件管理與校名搜尋 ---- */
+function attArea(r) {
+  return (r.attachments || []).flatMap(a => {
+    const box = viewers.get(a.id);
+    const open = box && !box.hidden;
+    const view = el("button", { type: "button", textContent: open ? "收合" : "查看" });
+    view.onclick = () => {
+      let v = viewers.get(a.id);
+      if (v && !v.dataset.failed) v.hidden = !v.hidden;
+      else if (v && !v.hidden) v.hidden = true;
+      else {
+        v = el("div", { className: "viewer" });
+        viewers.set(a.id, v);
+        showPdf(a.id, v);
+      }
+      render();
+    };
+    const asking = confirmDel === a.id;
+    const rm = el("button", { type: "button", className: "del", textContent: asking ? "確定移除" : "移除" });
+    rm.onclick = () => {
+      if (!asking) { confirmDel = a.id; return render(); }
+      confirmDel = null;
+      viewers.delete(a.id);
+      textCache.delete(a.id);
+      persist({ ...r, attachments: (r.attachments || []).filter(x => x.id !== a.id) })
+        .then(() => store.deletePdf(a.id))
+        .catch(fail);
+    };
+    return [el("div", { className: "row att" }, el("span", { textContent: "📎 附件：" + a.name }), view, rm), box || null].filter(Boolean);
+  });
+}
+
+let attaching = false;
+function renderAttTargets() {
+  $("attBox").hidden = !docs.length;
+  const sel = $("attTo");
+  const keep = sel.value;
+  const list = [...docs].sort((a, b) => b.id.localeCompare(a.id));
+  sel.replaceChildren(...list.map(r => {
+    const t = (r.agency ? r.agency + "：" : "") + (r.subject || "");
+    return el("option", { value: r.id, textContent: t.length > 34 ? t.slice(0, 34) + "…" : t });
+  }));
+  if (!list.length) sel.append(el("option", { value: "", textContent: "（還沒有公文）" }));
+  sel.value = list.some(r => r.id === keep) ? keep : (list[0]?.id || "");
+  $("attFiles").disabled = !list.length || attaching;
+}
+
+async function addAttachments(files) {
+  const list = Array.from(files || []);
+  const id = $("attTo").value;
+  if (attaching || !list.length) return;
+  if (!id) return say("請先上傳公文，再加附件。");
+  const pdfs = list.filter(f => /pdf$/i.test(f.type) || /\.pdf$/i.test(f.name));
+  if (!pdfs.length) return say("附件請選擇 PDF 檔。");
+
+  attaching = true;
+  $("attFiles").disabled = true;
+  say("儲存附件中…");
+  const added = [];
+  let failed = list.length - pdfs.length;
+  for (const f of pdfs) {
+    try { added.push({ id: await store.savePdf(f), name: f.name }); }
+    catch { failed++; }
+  }
+  attaching = false;
+  $("attFiles").value = "";
+
+  const r = docs.find(d => d.id === id);
+  if (!r) {
+    for (const a of added) store.deletePdf(a.id);
+    render();
+    return say("這份公文已刪除，附件沒有儲存。");
+  }
+  latest = id;
+  try {
+    if (added.length) await persist({ ...r, attachments: [...(r.attachments || []), ...added] });
+    else render();
+    say([
+      added.length && `已加入 ${added.length} 個附件。`,
+      failed && `${failed} 個檔案沒有存成功（僅限 PDF，單檔 20 MB 內）。`
+    ].filter(Boolean).join(" "));
+  } catch {
+    fail();
+  }
+}
+
+const han = t => t.replace(/[\u2E80-\u2FDF\uF900-\uFAFF]/g, c => c === "\u2EA0" ? "民" : c.normalize("NFKC"));
+const key = t => han(t).replace(/\s+/g, "").replace(/台/g, "臺").toLowerCase();
+
+async function pageRows(id) {
+  if (textCache.has(id)) return textCache.get(id);
+  const pdf = await openPdfAsset(id);
+  const pages = [];
+  for (let p = 1; p <= pdf.numPages; p++) {
+    const page = await pdf.getPage(p);
+    const vp = page.getViewport({ scale: 1 });
+    const rows = [];
+    const items = (await page.getTextContent()).items
+      .filter(i => i.str.trim() && !/^[.裝訂線]$/.test(i.str.trim()))
+      .map(i => {
+        const m = pdfjsLib.Util.transform(vp.transform, i.transform);
+        return { s: i.str, x: m[4], y: m[5] };
+      })
+      .sort((a, b) => a.y - b.y);
+    for (const i of items) {
+      const last = rows[rows.length - 1];
+      if (last && i.y - last.y < 4) last.cells.push(i);
+      else rows.push({ y: i.y, cells: [i] });
+    }
+    for (const r of rows) {
+      r.text = han(r.cells.sort((a, b) => a.x - b.x).map(c => c.s.trim()).join(" "))
+        .replace(/([\u4e00-\u9fff]) (?=[\u4e00-\u9fff])/g, "$1");
+    }
+    pages.push(rows);
+  }
+  textCache.set(id, pages);
+  return pages;
+}
+
+async function showPage(id, n, ys, box) {
+  box.textContent = "開啟中…";
+  try {
+    const page = await (await openPdfAsset(id)).getPage(n);
+    const viewport = page.getViewport({ scale: 2 });
+    const c = el("canvas", { width: viewport.width, height: viewport.height });
+    const g = c.getContext("2d");
+    await page.render({ canvasContext: g, viewport }).promise;
+    g.fillStyle = "rgba(255, 200, 0, 0.38)";
+    for (const y of ys) g.fillRect(0, (y - 12) * 2, c.width, 32);
+    box.replaceChildren(c);
+  } catch {
+    box.textContent = "打不開這一頁，請再試一次。";
+  }
+}
+
+let searchRun = 0;
+$("schoolForm").onsubmit = async e => {
+  e.preventDefault();
+  const run = ++searchRun;
+  const word = key($("school").value);
+  const out = $("results");
+  out.replaceChildren();
+  if (!word) { $("found").textContent = "請輸入校名。"; return; }
+  const files = docs.flatMap(r => (r.attachments || []).map(a => ({ r, a })));
+  if (!files.length) { $("found").textContent = "目前沒有任何附件。請先在上方加入附件 PDF。"; return; }
+
+  $("found").textContent = "搜尋中…";
+  let hits = 0;
+  const unread = [];
+  for (const { r, a } of files) {
+    let pages;
+    try { pages = await pageRows(a.id); }
+    catch { unread.push(a.name + "（打不開）"); continue; }
+    if (run !== searchRun) return;
+    if (!pages.some(rows => rows.length)) {
+      unread.push(a.name + "（掃描影像，沒有文字）");
+      continue;
+    }
+    pages.forEach((rows, i) => {
+      const match = rows.filter(row => key(row.text).includes(word));
+      if (!match.length && !key(rows.map(row => row.text).join("")).includes(word)) return;
+      hits += match.length || 1;
+      const view = el("div", { style: "align-self:stretch" });
+      const b = el("button", { type: "button", className: "soft", textContent: `看第 ${i + 1} 頁` });
+      b.onclick = () => {
+        if (view.firstChild) view.replaceChildren();
+        else showPage(a.id, i + 1, match.map(m => m.y), view);
+      };
+      out.append(el(
+        "div", { className: "hit" },
+        el("strong", { textContent: `${a.name}　第 ${i + 1} 頁` }),
+        el("div", { className: "mute", textContent: "所屬公文：" + (r.agency ? r.agency + " " : "") + (r.number || r.subject) }),
+        ...(match.length ? match.map(m => el("div", { textContent: m.text })) : [el("div", { textContent: "這一頁有此校名（跨行排列），請看原頁。" })]),
+        b, view
+      ));
+    });
+  }
+  $("found").textContent = [
+    hits ? `找到 ${hits} 處。` : `附件裡沒有找到「${$("school").value.trim()}」。`,
+    unread.length && "無法搜尋：" + unread.join("、")
+  ].filter(Boolean).join(" ");
+};
+
+/* ---- 公文卡片與總覽繪製 ---- */
+function delButtons(r) {
+  const asking = confirmDel === r.id;
+  const del = el("button", { type: "button", className: "del", textContent: asking ? "確定刪除" : "刪除" });
+  del.onclick = () => {
+    if (!asking) { confirmDel = r.id; return render(); }
+    confirmDel = null;
+    docs = docs.filter(d => d.id !== r.id);
+    if (r.pdf) viewers.delete(r.pdf);
+    for (const a of (r.attachments || [])) {
+      viewers.delete(a.id);
+      textCache.delete(a.id);
+    }
+    render();
+    store.saveAll(docs)
+      .then(() => Promise.all([r.pdf, ...(r.attachments || []).map(a => a.id)].filter(Boolean).map(i => store.deletePdf(i))))
+      .catch(fail);
+  };
+  if (!asking) return [del];
+  const no = el("button", { type: "button", textContent: "取消" });
+  no.onclick = () => { confirmDel = null; render(); };
+  return [del, no];
+}
+
+function card(r) {
+  const setItem = (i, patch) => save({ ...r, items: r.items.map((x, j) => j === i ? { ...x, ...patch } : x) });
+  const dateInput = (id, value, on) => {
+    const i = el("input", { type: "date", id, value: value || "" });
+    i.onchange = () => on(i.value);
+    return i;
+  };
+  const rows = (r.items || []).map((it, i) => {
+    const s = state(it, r);
+    const done = el("button", {
+      type: "button",
+      className: it.done ? "" : "primary",
+      textContent: it.done ? "取消送回" : "✓ 標記已送回"
+    });
+    done.onclick = () => setItem(i, { done: it.done ? "" : todayStr(), auto: false });
+    const x = el("button", { type: "button", textContent: "不需要" });
+    x.onclick = () => save({ ...r, items: r.items.filter((_, j) => j !== i) });
+
+    return el(
+      "div", { className: "item" },
+      el("div", { className: "stamp " + s.cls, textContent: s.label }),
+      el(
+        "div", {},
+        el("strong", { textContent: it.name }),
+        el("div", {
+          textContent: s.d
+            ? "期限 " + roc(s.d.date)
+            : it.base === "event"
+              ? `活動結束後 ${it.n} ${({ day: "日", workday: "個工作日", week: "週", month: "個月" })[it.unit] || "日"}內`
+              : "期限未定"
+        }),
+        it.base === "event"
+          ? el("label", { className: "row mute" }, "活動結束日", dateInput(`${r.id}-e${i}`, it.eventDate, v => setItem(i, { eventDate: v })))
+          : null,
+        el("div", { className: "mute", textContent: it.done ? "送回日 " + roc(it.done) : (s.d?.note || "") }),
+        it.quote ? el("div", { className: "mute", textContent: "原文：「" + it.quote + "」" }) : null,
+        el("div", { className: "row", style: "margin-top:6px" }, done, x)
+      )
+    );
+  });
+
+  const name = el("input", { id: r.id + "-an", placeholder: "文件名稱" });
+  const when = el("input", { type: "date", id: r.id + "-ad" });
+  const addBtn = el("button", { type: "button", className: "primary", textContent: "加入" });
+  addBtn.onclick = () => {
+    if (!name.value.trim()) return name.focus();
+    save({
+      ...r,
+      items: [
+        ...(r.items || []),
+        { name: name.value.trim(), ...(when.value ? { base: "fixed", date: when.value } : { base: "default" }) }
+      ]
+    });
+  };
+
+  return el(
+    "article", { className: "panel" },
+    el(
+      "div", {},
+      el("div", { className: "mute", textContent: [r.agency, r.number, r.issued && "發文 " + roc(r.issued)].filter(Boolean).join("　") }),
+      el("h2", { textContent: r.subject || "（未讀到主旨）" }),
+      el("label", { className: "row mute", style: "margin-top:6px" }, "來文日期", dateInput(r.id + "-r", r.received, v => v && save({ ...r, received: v })))
+    ),
+    ...(rows.length ? rows : [el("div", { className: "mute", textContent: "未發現需要送回的文件，可由下方「補一項」手動新增。" })]),
+    ...pdfArea(r),
+    ...attArea(r),
+    el("details", {}, el("summary", { className: "mute", textContent: "＋ 補一項應送回文件" }), el("div", { className: "row" }, name, when, addBtn)),
+    el("div", { className: "row" }, ...delButtons(r))
+  );
+}
+
+function setFinished(r, on) {
+  const items = r.items || [];
+  const anyAuto = items.some(i => i.auto);
+  save({
+    ...r,
+    closed: on,
+    items: items.map(i => on
+      ? (i.done ? i : { ...i, done: todayStr(), auto: true })
+      : (!anyAuto || i.auto ? { ...i, done: "", auto: false } : i))
+  });
+}
+
+function renderHome(all) {
+  $("filters").replaceChildren(...[
+    ["todo", "未辦完", all.filter(r => !finished(r)).length],
+    ["done", "已辦完", all.filter(finished).length],
+    ["all", "全部", all.length]
+  ].map(([k, label, n]) => {
+    const b = el("button", { type: "button", textContent: `${label}（${n}）` });
+    b.setAttribute("aria-pressed", String(homeFilter === k));
+    b.onclick = () => { homeFilter = k; render(); };
+    return b;
+  }));
+
+  const sorted = all.filter(r => homeFilter === "all" || finished(r) === (homeFilter === "done"));
+  $("summary").textContent = !loaded
+    ? "讀取中…"
+    : !docs.length
+      ? "還沒有儲存任何公文。請點上方「📤 上傳與明細」放入 PDF。"
+      : sorted.length ? "" : "這個分類目前沒有公文。";
+
+  $("index").replaceChildren(...sorted.map(r => {
+    const isFin = finished(r);
+    const hasOver = !isFin && (r.items || []).some(i => !i.done && state(i, r).cls === "over");
+    const link = el("button", { type: "button", className: "doc-link", textContent: r.subject || "（未讀到主旨）" });
+    link.onclick = () => { latest = r.id; go("#work"); render(); };
+    const box = el("input", { type: "checkbox", id: r.id + "-fin", checked: isFin });
+    box.onchange = () => setFinished(r, box.checked);
+
+    return el(
+      "li",
+      { className: isFin ? "is-done" : hasOver ? "is-over" : "" },
+      r.agency ? el("span", { className: "mute", textContent: r.agency + "：" }) : null,
+      link,
+      el("label", { className: "fin-chk" }, box, " 已辦完"),
+      ...delButtons(r)
+    );
+  }));
+}
+
+function render() {
+  $("today").textContent = "📅 今天 " + roc(todayStr());
+  if (!isUnlocked) return;
+  const rank = r => (r.items || []).filter(i => !i.done).map(i => due(i, r, defDays)?.date || "9998").sort()[0] || "9999";
+  const sorted = [...docs].sort((a, b) => (b.id === latest) - (a.id === latest) || rank(a).localeCompare(rank(b)));
+  renderAttTargets();
+  renderHome([...docs].sort((a, b) => rank(a).localeCompare(rank(b))));
+  $("list").replaceChildren(...(
+    sorted.length
+      ? sorted.map(card)
+      : [el("div", { className: "mute", textContent: loaded ? "還沒有公文。放入第一份 PDF 後會列在這裡。" : "讀取中…" })]
+  ));
+}
+
+/* ---- 分頁切換 ---- */
+function route() {
+  if (!isUnlocked) return;
+  const view = current === "#work" ? "work" : "home";
+  for (const v of ["home", "work"]) {
+    const show = v === view;
+    $(v).hidden = !show;
+    $(v).style.display = show ? "flex" : "none";
+    show ? $("tab-" + v).setAttribute("aria-current", "page") : $("tab-" + v).removeAttribute("aria-current");
+  }
+}
+
+function go(h) {
+  current = h;
+  route();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+$("tab-home").onclick = () => go("#home");
+$("tab-work").onclick = () => go("#work");
+
+/* ==========================================================================
+   6. PDF 讀取與上傳處理
+   ========================================================================== */
+async function readPdf(file) {
+  const buf = await file.arrayBuffer();
+  const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(buf), isEvalSupported: false }).promise;
+  let text = "";
+  for (let p = 1; p <= Math.min(pdf.numPages, 20); p++) {
+    const c = await (await pdf.getPage(p)).getTextContent();
+    text += c.items.map(i => i.str + (i.hasEOL ? "\n" : "")).join("") + "\n";
+  }
+  text = text.replace(/[\u2E80-\u2FDF\uF900-\uFAFF]/g, c => c === "\u2EA0" ? "民" : c.normalize("NFKC")).trim();
+  const scanned = (text.match(/[\u4e00-\u9fff]/g) || []).length < 40;
+  return { pdf, text: scanned ? "" : text, scanned };
+}
+
+async function handle(file) {
+  if (!isUnlocked || busy || !file) return;
+  go("#work");
+  if (!/pdf$/i.test(file.type) && !/\.pdf$/i.test(file.name)) return say("請選擇 PDF 檔。");
+  if (!window.pdfjsLib) return say("PDF 讀取元件沒有載入，請重新整理頁面。");
+
+  busy = true;
+  say("讀取 PDF 中…");
+  try {
+    const { pdf, text, scanned } = await readPdf(file);
+    const cut = pdf.numPages > 20;
+    const flat = text.replace(/\s+/g, "");
+    const subjectMatch = flat.match(/主旨[:：](.+?。)/);
+    const numberMatch = flat.match(/發文字號[:：]([^\s，。；]+?字第[\d\w]+號)/);
+    const agencyMatch = text.match(/^\s*([^\n]{2,24}?(?:政府|局|處|署|部|會|院|所|中心|學校|大學))\s*(?:函|書函|開會通知單)/m);
+
+    const number = numberMatch ? numberMatch[1] : "";
+    const old = number && docs.find(d => d.number === number);
+    const detected = scanned ? [] : detect(text, $("received").value);
+
+    const items = detected.map(item => {
+      const prev = old?.items?.find(p => p.name === item.name);
+      return { ...item, done: prev?.done || "", eventDate: prev?.eventDate || "" };
+    });
+
+    const rec = {
+      id: old?.id || ("d" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)),
+      received: old?.received || $("received").value || todayStr(),
+      issued: parseIssuedDate(text) || old?.issued || "",
+      agency: (agencyMatch ? agencyMatch[1].trim() : "") || old?.agency || "",
+      number,
+      subject: (subjectMatch ? subjectMatch[1] : file.name.replace(/\.pdf$/i, "")),
+      points: [],
+      items,
+      closed: false,
+      pdf: old?.pdf || "",
+      attachments: old?.attachments || []
+    };
+    // 保留手動補上的項目
+    rec.items.push(...(old?.items || []).filter(p => !p.quote && !items.some(i => i.name === p.name)));
+
+    let pdfNote = "";
+    say("儲存 PDF 中…");
+    try {
+      rec.pdf = await store.savePdf(file);
+    } catch (e) {
+      pdfNote = e?.code === "too_large"
+        ? "PDF 超過 20 MB 未保存原檔。"
+        : "PDF 沒有存下來，請在該筆公文重新附上。";
+    }
+
+    latest = rec.id;
+    $("attTo").value = "";
+    say([
+      scanned
+        ? "這份似乎是掃描影像檔，無法自動辨識文字，已保存原 PDF，請使用「補一項」手動建立期限。"
+        : "已透過關鍵字比對建立期限，請對照原公文核對。",
+      old && "這個字號登記過，已更新原紀錄。",
+      cut && "頁數較多，只判讀了前 20 頁。",
+      pdfNote
+    ].filter(Boolean).join(" "));
+
+    const saving = persist(rec);
+    $("attTo").value = rec.id;
+    await saving
+      .then(() => old?.pdf && old.pdf !== rec.pdf && store.deletePdf(old.pdf))
+      .catch(fail);
+  } catch (e) {
+    say(e?.name === "PasswordException"
+      ? "這份 PDF 有密碼，請先解除再上傳。"
+      : "讀不到這份 PDF，請確認檔案可以正常開啟。");
+  } finally {
+    busy = false;
+    $("file").value = "";
+  }
+}
+
+$("file").onchange = e => handle(e.target?.files?.[0]);
+$("attFiles").onchange = e => addAttachments(e.target?.files);
+
+const dropZone = $("drop");
+dropZone.addEventListener("dragenter", e => {
+  e.preventDefault();
+  if (isUnlocked) dropZone.classList.add("dragging");
+});
+dropZone.addEventListener("dragleave", e => {
+  if (!dropZone.contains(e.relatedTarget)) dropZone.classList.remove("dragging");
+});
+
+for (const t of ["dragover", "drop"]) {
+  document.addEventListener(t, e => {
+    e.preventDefault();
+    if (!isUnlocked || t !== "drop") return;
+    dropZone.classList.remove("dragging");
+    const dropped = Array.from(e.dataTransfer?.files || []);
+    if (!dropped.length) return;
+    if ($("attBox").contains(e.target)) addAttachments(dropped);
+    else handle(dropped[0]);
+  });
+}
+
+$("received").value = todayStr();
+
+/* ---- 啟動載入 ---- */
+async function initApp() {
+  $("today").textContent = "📅 今天 " + roc(todayStr());
+  try {
+    docs = await store.loadAll();
+  } catch {
+    docs = [];
+    warn("無法讀取本機儲存空間，資料可能無法保留。", true);
+  } finally {
+    loaded = true;
+    const hasPass = Boolean(FIXED_PASSWORD || getStoredPassHash());
+    let remembered = false;
+    try {
+      remembered = hasPass && (
+        sessionStorage.getItem(UNLOCK_SESSION_KEY) === "1" ||
+        localStorage.getItem(UNLOCK_LOCAL_KEY) === "1"
+      );
+    } catch {}
+    isUnlocked = remembered;
+    updateLockUI();
+  }
+}
+initApp();
+</script>
+</body>
+</html>
